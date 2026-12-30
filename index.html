@@ -27,6 +27,13 @@
       filter: drop-shadow(0 2px 6px #0009);
     }
     .video-icon svg { width: 100%; height: 100%; display: block; }
+    #menu-button { position: fixed; top: max(16px, calc(env(safe-area-inset-top) + 12px)); left: 16px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #555; color: white; display: grid; place-content: center; gap: 5px; z-index: 4; cursor: pointer; }
+    #menu-button span { display: block; width: 21px; height: 2px; background: currentColor; border-radius: 2px; }
+    #menu-button[hidden] { display: none; }
+    #menu-backdrop { position: fixed; inset: 0; background: #0005; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; z-index: 2; }
+    #side-menu { position: fixed; inset: 0 auto 0 0; width: 50%; background: #555; transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility .25s; z-index: 3; }
+    body.menu-open #side-menu { transform: translateX(0); visibility: visible; }
+    body.menu-open #menu-backdrop { opacity: 1; visibility: visible; }
   </style>
 </head>
 <body>
@@ -42,7 +49,20 @@
       </span>
     </div>
   </main>
+  <button id="menu-button" type="button" aria-label="Меню" aria-controls="side-menu" aria-expanded="false" hidden><span></span><span></span><span></span></button>
+  <div id="menu-backdrop" aria-hidden="true"></div>
+  <aside id="side-menu" aria-label="Боковое меню" aria-hidden="true"></aside>
   <script>
+    const menuButton = document.getElementById('menu-button');
+    const sideMenu = document.getElementById('side-menu');
+    function setMenu(open) {
+      document.body.classList.toggle('menu-open', open);
+      menuButton.setAttribute('aria-expanded', String(open));
+      sideMenu.setAttribute('aria-hidden', String(!open));
+    }
+    menuButton.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+    document.getElementById('menu-backdrop').addEventListener('click', () => setMenu(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
     const app = window.Telegram?.WebApp;
     app?.ready();
     app?.expand();
@@ -66,7 +86,7 @@
 
       if (value >= 100) {
         finished = true;
-        setTimeout(() => { splash.hidden = true; }, 200);
+        setTimeout(() => { splash.hidden = true; menuButton.hidden = false; }, 200);
         return;
       }
       requestAnimationFrame(frame);
