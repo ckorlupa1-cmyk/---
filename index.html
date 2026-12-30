@@ -124,9 +124,9 @@
   <button id="menu-button" type="button" aria-label="Меню" aria-controls="side-menu" aria-expanded="false" hidden><span></span><span></span><span></span></button>
   <div id="profile-summary" hidden>
     <div class="avatar" id="avatar" role="img" aria-label="Аватар пользователя"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2" stroke-linecap="round"/></svg></div>
-    <span>0.00 USDT</span>
+    <span id="profile-balance">0.000 USDT</span>
   </div>
-  <section id="wallet-screen" hidden aria-label="Кошелёк"><h1>Кошелёк</h1><div class="wallet-content"><div class="wallet-balance"><div>Доступно</div><strong>0.00 USDT</strong><small>Тестовый баланс</small></div><details class="wallet-currency"><summary>Валюта вывода <span>USDT · TON　⌄</span></summary><div class="wallet-options"><p>USDT в сети TON</p><button type="button" disabled>Вывести</button><small>Выплаты пока недоступны</small></div></details><button type="button" id="wallet-history">История операций <span>›</span></button></div></section>
+  <section id="wallet-screen" hidden aria-label="Кошелёк"><h1>Кошелёк</h1><div class="wallet-content"><div class="wallet-balance"><div>Доступно</div><strong id="wallet-balance-value">0.000 USDT</strong><small>Тестовый баланс</small></div><details class="wallet-currency"><summary>Валюта вывода <span>USDT · TON　⌄</span></summary><div class="wallet-options"><p>USDT в сети TON</p><button type="button" disabled>Вывести</button><small>Выплаты пока недоступны</small></div></details><button type="button" id="wallet-history">История операций <span>›</span></button></div></section>
   <section id="history-screen" hidden aria-label="История"><h1>История</h1><details class="history-entry"><summary><span class="history-row"><span class="history-preview" aria-label="Условная миниатюра видео"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor"><path d="M12 7l15 9-15 9z"/></svg></span><span class="history-amount">+0.001 USDT<small>Пример начисления</small></span></span><span class="history-arrow" aria-label="Подробнее">⌄</span></summary><div class="history-info"><p>Видео: демонстрационный ролик</p><p>Дата: пример записи</p><p>Длительность: 30 секунд</p><p>Вознаграждение: 0.001 USDT</p><small>Тестовая запись, средства не начислены.</small></div></details></section>
   <section id="settings-screen" hidden aria-label="Настройки"><h1>Настройки</h1></section>
   <section id="home-screen" hidden aria-label="Главная"><div class="demo-video"><div class="demo-motion"><span>▶</span></div><small>Тестовый ролик</small><strong>+0.001 USDT</strong></div><button id="demo-watch" type="button">Смотреть</button><p id="demo-status" aria-live="polite"></p></section>
@@ -155,10 +155,26 @@
     for (const id of ['home','wallet','history','settings']) {
       document.getElementById(id + '-menu-item').addEventListener('click', () => showScreen(id));
     }
+    let demoBalance = 0;
+    const demoKey = 'demo-balance-v1:' + (window.Telegram?.WebApp?.initDataUnsafe?.user?.id ?? 'browser');
+    try { const saved = Number(localStorage.getItem(demoKey)); if (Number.isSafeInteger(saved) && saved >= 0) demoBalance = saved; } catch {}
+    function renderDemoBalance() {
+      const amount = (demoBalance / 1000).toFixed(3) + ' USDT';
+      document.getElementById('profile-balance').textContent = amount;
+      document.getElementById('wallet-balance-value').textContent = amount;
+    }
+    renderDemoBalance();
     document.getElementById('demo-watch').addEventListener('click', () => {
       const b = document.getElementById('demo-watch'), s = document.getElementById('demo-status');
+      if (b.disabled) return;
       b.disabled = true; s.textContent = 'Тестовый просмотр…';
-      setTimeout(() => { b.disabled = false; s.textContent = 'Просмотр завершён. Реального начисления нет.'; }, 3000);
+      setTimeout(() => {
+        demoBalance += 1;
+        try { localStorage.setItem(demoKey, String(demoBalance)); } catch {}
+        renderDemoBalance();
+        b.disabled = false;
+        s.textContent = 'Тестовое начисление: +0.001 USDT';
+      }, 3000);
     });
     const app = window.Telegram?.WebApp;
     app?.ready();
