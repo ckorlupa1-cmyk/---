@@ -34,6 +34,10 @@
     #side-menu { position: fixed; inset: 0 auto 0 0; width: 50%; background: #555; transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility .25s; z-index: 3; }
     body.menu-open #side-menu { transform: translateX(0); visibility: visible; }
     body.menu-open #menu-backdrop { opacity: 1; visibility: visible; }
+    #profile-summary { position: fixed; top: max(16px, calc(env(safe-area-inset-top) + 12px)); right: 16px; display: flex; flex-direction: column; align-items: center; gap: 7px; font: 600 14px system-ui, sans-serif; }
+    #profile-summary[hidden] { display: none; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: #555; display: grid; place-items: center; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
   </style>
 </head>
 <body>
@@ -50,6 +54,10 @@
     </div>
   </main>
   <button id="menu-button" type="button" aria-label="Меню" aria-controls="side-menu" aria-expanded="false" hidden><span></span><span></span><span></span></button>
+  <div id="profile-summary" hidden>
+    <div class="avatar" id="avatar" role="img" aria-label="Аватар пользователя"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2" stroke-linecap="round"/></svg></div>
+    <span>0.00 TON</span>
+  </div>
   <div id="menu-backdrop" aria-hidden="true"></div>
   <aside id="side-menu" aria-label="Боковое меню" aria-hidden="true"></aside>
   <script>
@@ -66,6 +74,14 @@
     const app = window.Telegram?.WebApp;
     app?.ready();
     app?.expand();
+    const profileSummary = document.getElementById('profile-summary');
+    const photo = app?.initDataUnsafe?.user?.photo_url;
+    if (photo && /^https:\/\//i.test(photo)) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.onload = () => document.getElementById('avatar').replaceChildren(img);
+      img.src = photo;
+    }
 
     const splash = document.getElementById('splash');
     const picture = document.getElementById('splash-image');
@@ -86,7 +102,7 @@
 
       if (value >= 100) {
         finished = true;
-        setTimeout(() => { splash.hidden = true; menuButton.hidden = false; }, 200);
+        setTimeout(() => { splash.hidden = true; menuButton.hidden = false; profileSummary.hidden = false; }, 200);
         return;
       }
       requestAnimationFrame(frame);
