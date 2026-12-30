@@ -1,4 +1,77 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mini App</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
-*{box-sizing:border-box}body{margin:0;background:#071538;color:white}#splash{position:fixed;inset:0;background:#071538 url('splash.jpg') center/contain no-repeat}.track{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:12%;width:76%;height:5px;border-radius:10px;background:#ffffff35;overflow:hidden}.bar{height:100%;width:35%;background:#55caff;border-radius:10px;animation:load 1.6s ease-in-out infinite alternate}@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(285%)}}@media(prefers-reduced-motion:reduce){.bar{animation:none}}
-</style></head><body><main id="splash"><div class="track" role="progressbar" aria-label="Загрузка"><div class="bar"></div></div></main><script>const app=window.Telegram?.WebApp;app?.ready();app?.expand();</script></body></html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; }
+    #splash { position: fixed; inset: 0; overflow: hidden; background: #071538; }
+    #splash[hidden] { display: none; }
+    #splash-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+    .track {
+      --progress: 0%;
+      position: absolute; left: 12%; width: 76%;
+      bottom: max(32px, calc(env(safe-area-inset-bottom) + 22px));
+      height: 5px; border-radius: 999px;
+      background: rgba(255,255,255,.32);
+      box-shadow: 0 1px 5px #0006;
+    }
+    .fill { height: 100%; width: var(--progress); border-radius: inherit; background: #70dcff; }
+    .video-icon {
+      position: absolute; top: 50%; left: var(--progress);
+      width: 36px; height: 28px;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 2px 6px #0009);
+    }
+    .video-icon svg { width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <main id="splash">
+    <img id="splash-image" src="splash.jpg" alt="" fetchpriority="high">
+    <div id="progress" class="track" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="fill"></div>
+      <span class="video-icon" aria-hidden="true">
+        <svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="34" height="26" rx="7" fill="#0B2456" stroke="#E7F7FF" stroke-width="2"/>
+          <path d="M14 7.5L25 14L14 20.5V7.5Z" fill="#E7F7FF" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </div>
+  </main>
+  <script>
+    const app = window.Telegram?.WebApp;
+    app?.ready();
+    app?.expand();
+
+    const splash = document.getElementById('splash');
+    const picture = document.getElementById('splash-image');
+    const progress = document.getElementById('progress');
+    const minDuration = 3600;
+    const maxDuration = 10000;
+    let startedAt;
+    let finished = false;
+
+    function frame(now) {
+      if (finished) return;
+      if (startedAt === undefined) startedAt = now;
+      const elapsed = now - startedAt;
+      const ready = picture.complete || elapsed >= maxDuration;
+      const value = Math.min(ready ? 100 : 95, elapsed / minDuration * 100);
+      progress.style.setProperty('--progress', value + '%');
+      progress.setAttribute('aria-valuenow', String(Math.floor(value)));
+
+      if (value >= 100) {
+        finished = true;
+        setTimeout(() => { splash.hidden = true; }, 200);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
