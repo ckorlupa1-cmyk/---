@@ -84,6 +84,19 @@
     .wallet-options { padding:8px 0 20px; }
     .wallet-options button { width:100%; border:0; border-radius:16px; padding:16px; background:#ffffff18; color:#ffffff80; font:inherit; margin-bottom:10px; }
     #wallet-history { width:100%; border:0; background:transparent; font:inherit; text-align:left; }
+    #history-screen { padding:max(24px, calc(env(safe-area-inset-top) + 22px)) 20px 24px; overflow-y:auto; }
+    #history-screen h1 { padding:0 56px; }
+    .history-entry { margin-top:54px; font:500 16px system-ui,sans-serif; }
+    .history-entry summary { list-style:none; cursor:pointer; }
+    .history-entry summary::-webkit-details-marker { display:none; }
+    .history-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .history-preview { width:42%; aspect-ratio:16/9; display:grid; place-items:center; background:#ffffff12; border-radius:10px; }
+    .history-amount { font-size:clamp(20px,5vw,30px); text-align:right; white-space:nowrap; }
+    .history-amount small { display:block; font-size:12px; opacity:.65; margin-top:6px; }
+    .history-arrow { display:block; text-align:center; font-size:26px; padding:8px; }
+    .history-entry[open] .history-arrow { transform:rotate(180deg); }
+    .history-info { text-align:left; font-size:14px; padding:0 0 16px; }
+    .history-info small { opacity:.65; }
   </style>
 </head>
 <body>
@@ -105,7 +118,7 @@
     <span>0.00 USDT</span>
   </div>
   <section id="wallet-screen" hidden aria-label="Кошелёк"><h1>Кошелёк</h1><div class="wallet-content"><div class="wallet-balance"><div>Доступно</div><strong>0.00 USDT</strong><small>Тестовый баланс</small></div><details class="wallet-currency"><summary>Валюта вывода <span>USDT · TON　⌄</span></summary><div class="wallet-options"><p>USDT в сети TON</p><button type="button" disabled>Вывести</button><small>Выплаты пока недоступны</small></div></details><button type="button" id="wallet-history">История операций <span>›</span></button></div></section>
-  <section id="history-screen" hidden aria-label="История"><h1>История</h1></section>
+  <section id="history-screen" hidden aria-label="История"><h1>История</h1><details class="history-entry"><summary><span class="history-row"><span class="history-preview" aria-label="Условная миниатюра видео"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor"><path d="M12 7l15 9-15 9z"/></svg></span><span class="history-amount">+0.01 USDT<small>Пример начисления</small></span></span><span class="history-arrow" aria-label="Подробнее">⌄</span></summary><div class="history-info"><p>Видео: демонстрационный ролик</p><p>Дата: пример записи</p><p>Длительность: 30 секунд</p><p>Вознаграждение: 0.01 USDT</p><small>Тестовая запись, средства не начислены.</small></div></details></section>
   <section id="settings-screen" hidden aria-label="Настройки"><h1>Настройки</h1></section>
   <div id="menu-backdrop" aria-hidden="true"></div>
   <aside id="side-menu" aria-label="Боковое меню" aria-hidden="true"><button type="button" id="home-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/></svg><span>Главная</span></button><button type="button" id="wallet-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h17v14H3z M3 6l13-3v3 M20 11h-6v5h6"/></svg><span>Кошелёк</span></button><button type="button" id="history-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg><span>История</span></button><button type="button" id="settings-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/></svg><span>Настройки</span></button><div class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2 M3 12h4v7H5a2 2 0 0 1-2-2z M21 12h-4v7h2a2 2 0 0 0 2-2z M19 19q0 3-7 3"/></svg><span>Поддержка</span></div></aside>
