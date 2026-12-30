@@ -1,24 +1,4 @@
-
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini App</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        body {
-            margin: 0;
-            background: #000;
-            color: #fff;
-        }
-    </style>
-</head>
-<body>
-    <script>
-        const app = window.Telegram.WebApp;
-        app.ready();
-        app.expand();
-    </script>
-</body>
-</html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mini App</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+*{box-sizing:border-box}body{margin:0;background:#071538;color:white}#splash{position:fixed;inset:0;background:#071538 url('splash.jpg') center/contain no-repeat}.track{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:12%;width:76%;height:5px;border-radius:10px;background:#ffffff35;overflow:hidden}.bar{height:100%;width:35%;background:#55caff;border-radius:10px;animation:load 1.6s ease-in-out infinite alternate}@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(285%)}}@media(prefers-reduced-motion:reduce){.bar{animation:none}}
+</style></head><body><main id="splash"><div class="track" role="progressbar" aria-label="Загрузка"><div class="bar"></div></div></main><script>const app=window.Telegram?.WebApp;app?.ready();app?.expand();</script></body></html>
