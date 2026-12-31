@@ -97,11 +97,14 @@
     .history-entry[open] .history-arrow { transform:rotate(180deg); }
     .history-info { text-align:left; font-size:14px; padding:0 0 16px; }
     .history-info small { opacity:.65; }
-    #home-screen { position:fixed; inset:0; padding:max(100px, calc(env(safe-area-inset-top) + 88px)) 16px 24px; }
+    #home-screen { position:fixed; inset:0; padding:max(124px, calc(env(safe-area-inset-top) + 112px)) 16px 24px; overflow-y:auto; }
     .demo-video { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:12px; background:linear-gradient(130deg,#101c35,#38577a); }
-    .demo-motion { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(circle at center,#76b8ff55,transparent 60%); animation:demo-pulse 3s infinite alternate ease-in-out; }
+    #demo-player { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#09142d; opacity:0; pointer-events:none; }
+    .demo-video.watching #demo-player { opacity:1; }
+    .demo-motion { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(circle at center,#76b8ff55,transparent 60%); pointer-events:none; }
     .demo-motion span { font-size:44px; color:white; }
-    @keyframes demo-pulse { from { transform:scale(.75); opacity:.5; } to { transform:scale(1.3); opacity:1; } }
+    .demo-video.watching .demo-motion { display:none; }
+    .demo-video small,.demo-video strong { z-index:1; pointer-events:none; font-family:system-ui,sans-serif; }
     .demo-video small,.demo-video strong { position:absolute; bottom:12px; color:white; text-shadow:0 1px 4px #000; }
     .demo-video small { left:12px; } .demo-video strong { right:12px; }
     #demo-watch { width:100%; margin-top:12px; padding:14px; border:0; border-radius:14px; background:#ffffff20; color:white; font:600 16px system-ui; cursor:pointer; }
@@ -112,8 +115,6 @@
     #demo-history .history-entry { margin-top:20px; }
     #demo-history-empty { margin-top:54px; font:14px system-ui; opacity:.7; }
     #demo-watch[disabled] { opacity:.65; cursor:default; }
-    .demo-motion { animation-play-state:paused; }
-    .demo-video.watching .demo-motion { animation-play-state:running; }
     #demo-cancel { width:100%; margin-top:8px; padding:12px; border:0; border-radius:14px; background:#ffffff10; color:white; font:500 14px system-ui; cursor:pointer; }
     #demo-cancel[hidden] { display:none; }
   </style>
@@ -140,7 +141,7 @@
   <section id="wallet-screen" hidden aria-label="Кошелёк"><h1>Кошелёк</h1><div class="wallet-content"><div class="wallet-balance"><div>Доступно</div><strong id="wallet-balance-value">0.000 USDT</strong><small id="server-balance-status">Баланс сервера · выплаты пока недоступны</small></div><div class="demo-balance"><div>Тестовый баланс</div><strong id="wallet-demo-balance">0.000 TON</strong><small>Демо-средства · не подлежат выводу</small></div><details class="wallet-currency"><summary>Валюта вывода <span>USDT · TON　⌄</span></summary><div class="wallet-options"><p>USDT в сети TON</p><button type="button" disabled>Вывести</button><small>Выплаты пока недоступны</small></div></details><button type="button" id="wallet-history">История операций <span>›</span></button></div></section>
   <section id="history-screen" hidden aria-label="История"><h1>История</h1><p id="demo-history-empty">Тестовых начислений пока нет.</p><div id="demo-history"></div></section>
   <section id="settings-screen" hidden aria-label="Настройки"><h1>Настройки</h1></section>
-  <section id="home-screen" hidden aria-label="Главная"><div class="demo-video"><div class="demo-motion"><span>▶</span></div><small>Тестовый ролик</small><strong>+0.001 TON (тест)</strong></div><button id="demo-watch" type="button">Смотреть</button><button id="demo-cancel" type="button" hidden>Отменить просмотр</button><p id="demo-status" aria-live="polite">Демо-просмотр: 15 секунд</p></section>
+  <section id="home-screen" hidden aria-label="Главная"><div class="demo-video"><video id="demo-player" src="demo-15s.mp4" preload="metadata" playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback aria-label="Тестовое видео без звука"></video><div class="demo-motion"><span>▶</span></div><small>Тестовый ролик</small><strong>+0.001 TON (тест)</strong></div><button id="demo-watch" type="button">Смотреть</button><button id="demo-cancel" type="button" hidden>Отменить просмотр</button><p id="demo-status" aria-live="polite">Демо-просмотр: 15 секунд</p></section>
   <div id="menu-backdrop" aria-hidden="true"></div>
   <aside id="side-menu" aria-label="Боковое меню" aria-hidden="true"><button type="button" id="home-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/></svg><span>Главная</span></button><button type="button" id="wallet-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h17v14H3z M3 6l13-3v3 M20 11h-6v5h6"/></svg><span>Кошелёк</span></button><button type="button" id="history-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg><span>История</span></button><button type="button" id="settings-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/></svg><span>Настройки</span></button><div class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2 M3 12h4v7H5a2 2 0 0 1-2-2z M21 12h-4v7h2a2 2 0 0 0 2-2z M19 19q0 3-7 3"/></svg><span>Поддержка</span></div></aside>
   <script>
@@ -175,6 +176,9 @@
     const cancel = document.getElementById('demo-cancel');
     const status = document.getElementById('demo-status');
     const demoVideo = document.querySelector('.demo-video');
+    const player = document.getElementById('demo-player');
+    player.muted = true;
+    player.playsInline = true;
     const serverStatus = document.getElementById('server-balance-status');
     const DEMO_SECONDS = 15;
     // Demo only; never used as a server balance or for withdrawals.
@@ -187,8 +191,7 @@
       }
     } catch {}
     let viewing = false;
-    let viewTimer = null;
-    let deadline = 0;
+    let attempt = 0;
     function formatDemo() { return (demo.count / 1000).toFixed(3) + ' TON'; }
     function renderDemo() {
       document.getElementById('profile-demo-balance').textContent = 'Тест: ' + formatDemo();
@@ -206,8 +209,9 @@
     }
     function stopView() {
       viewing = false;
-      clearInterval(viewTimer);
-      viewTimer = null;
+      attempt += 1;
+      player.pause();
+      try { player.currentTime = 0; } catch {}
       watch.disabled = false;
       watch.textContent = 'Смотреть';
       cancel.hidden = true;
@@ -218,16 +222,31 @@
       stopView();
       status.textContent = 'Просмотр отменён. Награда не начислена.';
     }
+    function failView(message) {
+      if (!viewing) return;
+      stopView();
+      status.textContent = message;
+    }
     function tickView() {
       if (!viewing) return;
       if (document.hidden || document.getElementById('home-screen').hidden || document.body.classList.contains('menu-open')) {
         cancelView();
         return;
       }
-      const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
-      if (remaining > 0) {
-        watch.textContent = 'Просмотр: ' + remaining + ' сек.';
-        status.textContent = 'До тестовой награды: ' + remaining + ' сек.';
+      const remaining = Math.max(0, Math.ceil(DEMO_SECONDS - player.currentTime));
+      watch.textContent = 'Просмотр: ' + remaining + ' сек.';
+      status.textContent = 'До тестовой награды: ' + remaining + ' сек.';
+    }
+    function finishView() {
+      if (!viewing || !player.ended) return;
+      if (document.hidden || document.getElementById('home-screen').hidden || document.body.classList.contains('menu-open')) {
+        cancelView();
+        return;
+      }
+      let played = 0;
+      for (let i=0; i<player.played.length; i++) played += player.played.end(i) - player.played.start(i);
+      if (!Number.isFinite(player.duration) || Math.abs(player.duration - DEMO_SECONDS) > 0.25 || played < player.duration - 0.25) {
+        failView('Видео просмотрено не полностью. Награда не начислена.');
         return;
       }
       stopView();
@@ -239,15 +258,34 @@
       renderDemo();
       status.textContent = '+0.001 TON начислено (тест).' + (saved ? '' : ' Баланс сохранён только до закрытия приложения.');
     }
+    player.addEventListener('timeupdate', tickView);
+    player.addEventListener('playing', () => { if (!viewing) player.pause(); else tickView(); });
+    player.addEventListener('waiting', () => { if (viewing) status.textContent = 'Загрузка видео…'; });
+    player.addEventListener('ended', finishView);
+    player.addEventListener('error', () => failView('Видео не загрузилось. Попробуйте снова.'));
+    player.addEventListener('pause', () => {
+      if (viewing && player.paused && !player.ended && player.currentTime > 0.1 && player.currentTime < DEMO_SECONDS - 0.1) cancelView();
+    });
+    player.addEventListener('ratechange', () => { if (viewing && player.playbackRate !== 1) cancelView(); });
     watch.addEventListener('click', () => {
       if (viewing || document.hidden || document.getElementById('home-screen').hidden || document.body.classList.contains('menu-open')) return;
+      // Reset played ranges for every attempt, including repeated views.
+      player.load();
+      player.muted = true;
+      player.playbackRate = 1;
       viewing = true;
-      deadline = performance.now() + DEMO_SECONDS * 1000;
+      const id = ++attempt;
       watch.disabled = true;
+      watch.textContent = 'Загрузка…';
       cancel.hidden = false;
       demoVideo.classList.add('watching');
-      tickView();
-      viewTimer = setInterval(tickView, 200);
+      status.textContent = 'Загрузка видео…';
+      try {
+        const promise = player.play();
+        if (promise) promise.catch(() => { if (viewing && attempt === id) failView('Не удалось запустить видео. Нажмите «Смотреть» ещё раз.'); });
+      } catch {
+        if (viewing && attempt === id) failView('Не удалось запустить видео. Нажмите «Смотреть» ещё раз.');
+      }
     });
     cancel.addEventListener('click', cancelView);
     document.addEventListener('visibilitychange', () => { if (document.hidden) cancelView(); });
