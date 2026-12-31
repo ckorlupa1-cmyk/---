@@ -106,6 +106,16 @@
     .demo-video small { left:12px; } .demo-video strong { right:12px; }
     #demo-watch { width:100%; margin-top:12px; padding:14px; border:0; border-radius:14px; background:#ffffff20; color:white; font:600 16px system-ui; cursor:pointer; }
     #demo-status { text-align:center; font:14px system-ui; }
+    #profile-demo-balance { font-size:11px; opacity:.8; }
+    .demo-balance { padding:0 0 24px; text-align:center; }
+    .demo-balance strong { display:block; font-size:24px; margin:5px 0; }
+    #demo-history .history-entry { margin-top:20px; }
+    #demo-history-empty { margin-top:54px; font:14px system-ui; opacity:.7; }
+    #demo-watch[disabled] { opacity:.65; cursor:default; }
+    .demo-motion { animation-play-state:paused; }
+    .demo-video.watching .demo-motion { animation-play-state:running; }
+    #demo-cancel { width:100%; margin-top:8px; padding:12px; border:0; border-radius:14px; background:#ffffff10; color:white; font:500 14px system-ui; cursor:pointer; }
+    #demo-cancel[hidden] { display:none; }
   </style>
 </head>
 <body>
@@ -124,18 +134,20 @@
   <button id="menu-button" type="button" aria-label="Меню" aria-controls="side-menu" aria-expanded="false" hidden><span></span><span></span><span></span></button>
   <div id="profile-summary" hidden>
     <div class="avatar" id="avatar" role="img" aria-label="Аватар пользователя"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2" stroke-linecap="round"/></svg></div>
-    <span id="profile-balance">0.000 USDT</span>
+    <span id="profile-balance">— USDT</span>
+    <span id="profile-demo-balance">Тест: 0.000 TON</span>
   </div>
-  <section id="wallet-screen" hidden aria-label="Кошелёк"><h1>Кошелёк</h1><div class="wallet-content"><div class="wallet-balance"><div>Доступно</div><strong id="wallet-balance-value">0.000 USDT</strong><small>Баланс сервера · выплаты пока недоступны</small></div><details class="wallet-currency"><summary>Валюта вывода <span>USDT · TON　⌄</span></summary><div class="wallet-options"><p>USDT в сети TON</p><button type="button" disabled>Вывести</button><small>Выплаты пока недоступны</small></div></details><button type="button" id="wallet-history">История операций <span>›</span></button></div></section>
-  <section id="history-screen" hidden aria-label="История"><h1>История</h1><details class="history-entry"><summary><span class="history-row"><span class="history-preview" aria-label="Условная миниатюра видео"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor"><path d="M12 7l15 9-15 9z"/></svg></span><span class="history-amount">+0.001 USDT<small>Пример начисления</small></span></span><span class="history-arrow" aria-label="Подробнее">⌄</span></summary><div class="history-info"><p>Видео: демонстрационный ролик</p><p>Дата: пример записи</p><p>Длительность: 30 секунд</p><p>Вознаграждение: 0.001 USDT</p><small>Тестовая запись, средства не начислены.</small></div></details></section>
+  <section id="wallet-screen" hidden aria-label="Кошелёк"><h1>Кошелёк</h1><div class="wallet-content"><div class="wallet-balance"><div>Доступно</div><strong id="wallet-balance-value">0.000 USDT</strong><small id="server-balance-status">Баланс сервера · выплаты пока недоступны</small></div><div class="demo-balance"><div>Тестовый баланс</div><strong id="wallet-demo-balance">0.000 TON</strong><small>Демо-средства · не подлежат выводу</small></div><details class="wallet-currency"><summary>Валюта вывода <span>USDT · TON　⌄</span></summary><div class="wallet-options"><p>USDT в сети TON</p><button type="button" disabled>Вывести</button><small>Выплаты пока недоступны</small></div></details><button type="button" id="wallet-history">История операций <span>›</span></button></div></section>
+  <section id="history-screen" hidden aria-label="История"><h1>История</h1><p id="demo-history-empty">Тестовых начислений пока нет.</p><div id="demo-history"></div></section>
   <section id="settings-screen" hidden aria-label="Настройки"><h1>Настройки</h1></section>
-  <section id="home-screen" hidden aria-label="Главная"><div class="demo-video"><div class="demo-motion"><span>▶</span></div><small>Тестовый ролик</small><strong>+0.001 USDT</strong></div><button id="demo-watch" type="button">Смотреть</button><p id="demo-status" aria-live="polite"></p></section>
+  <section id="home-screen" hidden aria-label="Главная"><div class="demo-video"><div class="demo-motion"><span>▶</span></div><small>Тестовый ролик</small><strong>+0.001 TON (тест)</strong></div><button id="demo-watch" type="button">Смотреть</button><button id="demo-cancel" type="button" hidden>Отменить просмотр</button><p id="demo-status" aria-live="polite">Демо-просмотр: 15 секунд</p></section>
   <div id="menu-backdrop" aria-hidden="true"></div>
   <aside id="side-menu" aria-label="Боковое меню" aria-hidden="true"><button type="button" id="home-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/></svg><span>Главная</span></button><button type="button" id="wallet-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h17v14H3z M3 6l13-3v3 M20 11h-6v5h6"/></svg><span>Кошелёк</span></button><button type="button" id="history-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg><span>История</span></button><button type="button" id="settings-menu-item" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/></svg><span>Настройки</span></button><div class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2 M3 12h4v7H5a2 2 0 0 1-2-2z M21 12h-4v7h2a2 2 0 0 0 2-2z M19 19q0 3-7 3"/></svg><span>Поддержка</span></div></aside>
   <script>
     const menuButton = document.getElementById('menu-button');
     const sideMenu = document.getElementById('side-menu');
     function setMenu(open) {
+      if (open) cancelView();
       document.body.classList.toggle('menu-open', open);
       menuButton.setAttribute('aria-expanded', String(open));
       sideMenu.setAttribute('aria-hidden', String(!open));
@@ -146,6 +158,7 @@
     const walletScreen = document.getElementById('wallet-screen');
     document.getElementById('wallet-history').addEventListener('click', () => showScreen('history'));
     function showScreen(name) {
+      if (name !== 'home') cancelView();
       document.getElementById('home-screen').hidden = name !== 'home';
       for (const id of ['wallet','history','settings']) {
         document.getElementById(id + '-screen').hidden = id !== name;
@@ -159,15 +172,94 @@
     app?.ready();
     app?.expand();
     const watch = document.getElementById('demo-watch');
+    const cancel = document.getElementById('demo-cancel');
     const status = document.getElementById('demo-status');
+    const demoVideo = document.querySelector('.demo-video');
+    const serverStatus = document.getElementById('server-balance-status');
+    const DEMO_SECONDS = 15;
+    // Demo only; never used as a server balance or for withdrawals.
+    const demoKey = 'demo-ton-v1:' + (app?.initDataUnsafe?.user?.id ?? 'browser');
+    let demo = { count: 0, dates: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem(demoKey));
+      if (saved && Number.isSafeInteger(saved.count) && saved.count >= 0 && Array.isArray(saved.dates)) {
+        demo = {count:saved.count, dates:saved.dates.filter(x => Number.isFinite(x) && x > 0).slice(0,30)};
+      }
+    } catch {}
+    let viewing = false;
+    let viewTimer = null;
+    let deadline = 0;
+    function formatDemo() { return (demo.count / 1000).toFixed(3) + ' TON'; }
+    function renderDemo() {
+      document.getElementById('profile-demo-balance').textContent = 'Тест: ' + formatDemo();
+      document.getElementById('wallet-demo-balance').textContent = formatDemo();
+      const list = document.getElementById('demo-history');
+      list.replaceChildren();
+      document.getElementById('demo-history-empty').hidden = demo.dates.length > 0;
+      for (const date of demo.dates) {
+        const entry = document.createElement('details');
+        entry.className = 'history-entry';
+        entry.innerHTML = '<summary><span class="history-row"><span class="history-preview" aria-hidden="true">▶</span><span class="history-amount">+0.001 TON<small>Тестовое начисление</small></span></span><span class="history-arrow">⌄</span></summary><div class="history-info"><p>Видео: демонстрационный ролик</p><p class="history-date"></p><p>Длительность: 15 секунд</p><small>Демо-средства, не подлежат выводу.</small></div>';
+        entry.querySelector('.history-date').textContent = 'Дата: ' + new Date(date).toLocaleString('ru-RU');
+        list.append(entry);
+      }
+    }
+    function stopView() {
+      viewing = false;
+      clearInterval(viewTimer);
+      viewTimer = null;
+      watch.disabled = false;
+      watch.textContent = 'Смотреть';
+      cancel.hidden = true;
+      demoVideo.classList.remove('watching');
+    }
+    function cancelView() {
+      if (!viewing) return;
+      stopView();
+      status.textContent = 'Просмотр отменён. Награда не начислена.';
+    }
+    function tickView() {
+      if (!viewing) return;
+      if (document.hidden || document.getElementById('home-screen').hidden || document.body.classList.contains('menu-open')) {
+        cancelView();
+        return;
+      }
+      const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      if (remaining > 0) {
+        watch.textContent = 'Просмотр: ' + remaining + ' сек.';
+        status.textContent = 'До тестовой награды: ' + remaining + ' сек.';
+        return;
+      }
+      stopView();
+      demo.count += 1;
+      demo.dates.unshift(Date.now());
+      demo.dates = demo.dates.slice(0,30);
+      let saved = true;
+      try { localStorage.setItem(demoKey, JSON.stringify(demo)); } catch { saved = false; }
+      renderDemo();
+      status.textContent = '+0.001 TON начислено (тест).' + (saved ? '' : ' Баланс сохранён только до закрытия приложения.');
+    }
+    watch.addEventListener('click', () => {
+      if (viewing || document.hidden || document.getElementById('home-screen').hidden || document.body.classList.contains('menu-open')) return;
+      viewing = true;
+      deadline = performance.now() + DEMO_SECONDS * 1000;
+      watch.disabled = true;
+      cancel.hidden = false;
+      demoVideo.classList.add('watching');
+      tickView();
+      viewTimer = setInterval(tickView, 200);
+    });
+    cancel.addEventListener('click', cancelView);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cancelView(); });
+    window.addEventListener('pagehide', cancelView);
+    renderDemo();
     function renderBalance(value) {
       for (const id of ['profile-balance','wallet-balance-value']) document.getElementById(id).textContent = value;
     }
     renderBalance('— USDT');
-    watch.disabled = true;
     async function loadProfile() {
-      if (!app?.initData) { status.textContent = 'Откройте приложение через Telegram'; return; }
-      status.textContent = 'Проверка аккаунта…';
+      if (!app?.initData) { serverStatus.textContent = 'Откройте через Telegram для проверки серверного баланса'; return; }
+      serverStatus.textContent = 'Проверка аккаунта…';
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
       try {
@@ -179,18 +271,11 @@
         const amount = Number(data.balance_usdt);
         if (data.balance_usdt == null || !Number.isFinite(amount) || amount < 0) throw new Error('Invalid balance');
         renderBalance(amount.toFixed(3) + ' USDT');
-        status.textContent = 'Аккаунт подтверждён. Просмотр пока тестовый.';
-        watch.disabled = false;
+        serverStatus.textContent = 'Баланс сервера · выплаты пока недоступны';
       } catch {
-        status.textContent = 'Не удалось подтвердить аккаунт. Закройте и снова откройте приложение.';
+        serverStatus.textContent = 'Не удалось проверить серверный баланс. Откройте приложение снова.';
       } finally { clearTimeout(timer); }
     }
-    watch.addEventListener('click', () => {
-      if (watch.disabled) return;
-      watch.disabled = true;
-      status.textContent = 'Тестовый просмотр…';
-      setTimeout(() => { watch.disabled = false; status.textContent = 'Тест завершён. Средства не начислены.'; }, 3000);
-    });
     loadProfile();
     const profileSummary = document.getElementById('profile-summary');
     const photo = app?.initDataUnsafe?.user?.photo_url;
